@@ -1,36 +1,52 @@
-const slides = document.querySelectorAll(".slide");
-const counter = document.getElementById("counter");
-const themeBtn = document.getElementById("themeBtn");
-const noteForm = document.getElementById("noteForm");
-const msg = document.getElementById("msg");
+const filterButtons = document.querySelectorAll(".filter-btn");
+const noteCards = document.querySelectorAll(".note-card");
+const views = document.querySelectorAll(".view");
+const pageText = document.getElementById("pageText");
+const checkForm = document.getElementById("checkForm");
+const scoreOut = document.getElementById("scoreOut");
 
-let idx = 0;
+let slideIndex = 0;
 
-function renderSlide() {
-  for (let i = 0; i < slides.length; i++) {
-    slides[i].classList.remove("active");
-  }
-  slides[idx].classList.add("active");
-  counter.textContent = (idx + 1) + " / " + slides.length;
+for (let i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener("click", function () {
+    const selected = this.getAttribute("data-topic");
+    for (let j = 0; j < noteCards.length; j++) {
+      const cardTopic = noteCards[j].getAttribute("data-topic");
+      if (selected === "all" || selected === cardTopic) {
+        noteCards[j].style.display = "block";
+      } else {
+        noteCards[j].style.display = "none";
+      }
+    }
+  });
 }
 
-document.getElementById("prevBtn").addEventListener("click", function () {
-  idx = (idx - 1 + slides.length) % slides.length;
-  renderSlide();
+function updateView(index) {
+  for (let i = 0; i < views.length; i++) {
+    views[i].classList.remove("active");
+  }
+  views[index].classList.add("active");
+  pageText.textContent = (index + 1) + " / " + views.length;
+}
+
+document.getElementById("backSlide").addEventListener("click", function () {
+  slideIndex = (slideIndex - 1 + views.length) % views.length;
+  updateView(slideIndex);
 });
 
-document.getElementById("nextBtn").addEventListener("click", function () {
-  idx = (idx + 1) % slides.length;
-  renderSlide();
+document.getElementById("nextSlide").addEventListener("click", function () {
+  slideIndex = (slideIndex + 1) % views.length;
+  updateView(slideIndex);
 });
 
-themeBtn.addEventListener("click", function () {
-  document.body.classList.toggle("dark");
-});
-
-noteForm.addEventListener("submit", function (e) {
-  e.preventDefault();
-  const val = document.getElementById("nameInput").value.trim();
-  msg.textContent = val ? "Cảm ơn " + val + " đã góp ý!" : "Hãy nhập tên trước khi gửi.";
-  if (val) noteForm.reset();
+checkForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const boxes = document.querySelectorAll(".item-check");
+  let total = 0;
+  for (let i = 0; i < boxes.length; i++) {
+    if (boxes[i].checked) {
+      total = total + Number(boxes[i].value);
+    }
+  }
+  scoreOut.textContent = "Mức hoàn thiện hiện tại: " + total + "%";
 });
